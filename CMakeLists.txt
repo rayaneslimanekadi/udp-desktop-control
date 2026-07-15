@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.20)
+project(udp_computer_use VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(ucu_protocol cpp/protocol.cpp)
+target_include_directories(ucu_protocol PUBLIC cpp)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(protocol_tests cpp/protocol_test.cpp)
+  target_link_libraries(protocol_tests PRIVATE ucu_protocol)
+  add_test(NAME protocol_tests COMMAND protocol_tests)
+endif()
+
+if(WIN32)
+  add_executable(udp-desktop-agent cpp/windows_agent.cpp)
+  target_compile_definitions(udp-desktop-agent PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+  target_link_libraries(udp-desktop-agent PRIVATE ucu_protocol ws2_32 user32 gdi32 ole32 windowscodecs)
+  if(MSVC)
+    target_compile_options(udp-desktop-agent PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(ucu_protocol PRIVATE /W4 /permissive- /EHsc)
+  endif()
+endif()
